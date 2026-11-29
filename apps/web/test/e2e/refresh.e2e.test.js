@@ -82,6 +82,31 @@ describe('how often the console fetches the machine list', { skip: skip ?? false
     await page.close();
   });
 
+  // The five-second refresh asks for the saved views too. This holds one such answer, asked for before a view is saved, and hands it to the page only afterwards.
+  test('a list of saved views asked for before a view was saved does not take the new view out of use', async () => {
+    const page = await signedInPage();
+    await page.click('#navigation button[data-view=inventory]');
+    await page.fill('#inventory-search', 'app-01');
+    await page.click('#views-button'); await page.click('[data-view-save]');
+    await page.fill('#view-name', 'Saved during a refresh');
+    await page.evaluate(() => {
+      const real = window.fetch;
+      window.heldViews = null;
+      window.fetch = (...args) => {
+        if (window.heldViews || (args[1]?.method ?? 'GET') !== 'GET' || new URL(args[0], location.href).pathname !== '/api/v1/saved-views') return real(...args);
+        const answer = real(...args);                                // sent now, so the server answers without the new view
+        return new Promise(resolve => { window.heldViews = { release: () => resolve(answer) }; });
+      };
+    });
+    await page.waitFor(() => Boolean(window.heldViews), { timeout: 12000 });
+    await page.click('#view-save');
+    await page.waitFor(() => !document.getElementById('view-dialog').open, { timeout: 8000 });
+    await page.evaluate(() => window.heldViews.release());           // the old answer arrives after the view was saved
+    await page.waitFor(() => document.getElementById('views-panel').textContent.includes('Saved during a refresh'), { timeout: 12000 });
+    await page.waitFor(() => document.getElementById('views-button').textContent === 'Views: Saved during a refresh', { timeout: 8000 });
+    await page.close();
+  });
+
   // Last, because it adds a Workstation agent to the lab. The operation stays "running" until the test lets the agent report it done, so there is time to watch.
   test('while an operation is followed, the console asks about that one machine and leaves the whole list alone', async () => {
     const agent = await lab.addWorkstationAgent();
