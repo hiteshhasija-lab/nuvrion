@@ -13,12 +13,12 @@ describe('how often the console fetches the machine list', { skip: skip ?? false
   before(async () => { lab = await startConsole(); browser = await launchBrowser(); });
   after(async () => { await browser?.close(); await lab?.close(); exitWhenIdle(); });
 
-  const signedInPage = async () => {
+  const signedInPage = async (rows = 2) => {
     const page = await browser.newPage(); await page.goto(lab.url);
     for (let attempt = 1; ; attempt++) {                       // a click on "Sign in" is sometimes lost on a slow runner (see console.e2e.test.js)
       await page.fill('#login-form [name=username]', 'admin'); await page.fill('#login-form [name=password]', ADMIN_PASSWORD);
       await page.clickText('Sign in →', '#login-form');
-      try { await page.waitFor(() => document.querySelectorAll('#view-inventory tbody tr').length === 2, { timeout: attempt < 3 ? 8000 : 20000 }); return page; } catch (error) { if (attempt === 3) throw error; console.error(`e2e: sign-in attempt ${attempt} had no effect; trying again`); }
+      try { await page.waitFor(wanted => document.querySelectorAll('#view-inventory tbody tr').length === wanted, rows, { timeout: attempt < 3 ? 8000 : 20000 }); return page; } catch (error) { if (attempt === 3) throw error; console.error(`e2e: sign-in attempt ${attempt} had no effect; trying again`); }
     }
   };
   const startCounting = page => page.evaluate(() => { performance.setResourceTimingBufferSize(2000); performance.clearResourceTimings(); });
@@ -79,6 +79,36 @@ describe('how often the console fetches the machine list', { skip: skip ?? false
     await page.click('#navigation button[data-view=inventory]');
     await rowHas(page, 'nuvrion-app-01', 'afresh', 4000);
     assert.ok((await counted(page)).list >= 1);
+    await page.close();
+  });
+
+  // Last, because it adds a Workstation agent to the lab. The operation stays "running" until the test lets the agent report it done, so there is time to watch.
+  test('while an operation is followed, the console asks about that one machine and leaves the whole list alone', async () => {
+    const agent = await lab.addWorkstationAgent();
+    const path = 'D:\\VMs\\followed\\followed.vmx';
+    const report = powerState => agent.report([{ id: path, nativeId: path, name: 'followed-vm', path, powerState, vcpuCount: 2, memoryBytes: 4 * 1024 ** 3, privateIps: ['10.0.0.77'], toolsStatus: 'Running', hardware: { cdDvdDrives: [] } }]);
+    await report('stopped');
+    await agent.discover();
+    const target = await machine('followed-vm');
+    const page = await signedInPage(3);
+    const powerOnDisabled = disabled => page.waitFor(wanted => [...document.querySelectorAll('#vm-action-toolbar button')].some(button => button.textContent.includes('Power on') && button.disabled === wanted), disabled, { timeout: 15000 });
+    await page.click(`#vm-sidebar-list button[data-select-resource="${target.id}"]`);
+    await powerOnDisabled(false);
+    await page.clickText('Power on', '#vm-action-toolbar');
+    await page.waitFor(() => document.getElementById('confirm-dialog').open);
+    await startCounting(page);
+    await page.click('#confirm-action');
+    await sleep(page, 8000);
+    const during = await counted(page);
+    const single = await page.evaluate(id => performance.getEntriesByType('resource').filter(entry => new URL(entry.name).pathname === `/api/v1/resources/${id}`).length, target.id);
+    assert.ok(single >= 4, `the machine being operated on was asked about ${single} times in 8 seconds, and the list ${during.list} times`);
+    assert.ok(during.list <= 3, `the whole list was fetched ${during.list} times while one operation was followed (it used to be about 9)`);
+
+    await agent.completeCommands('running');                          // the end still reaches the screen without anyone pressing Refresh
+    await report('running');
+    await agent.discover();
+    await page.click('#page-title');                                  // the console does not redraw under a pointer that rests on the machine's details, and ours was left there by "Confirm"
+    await powerOnDisabled(true);
     await page.close();
   });
 });

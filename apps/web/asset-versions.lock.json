@@ -12,8 +12,8 @@
     "sha256": "c6a30e3351cc0c4f98b88fd1d18c3115d36e9ddfdd378b644977912a175115ab"
   },
   "app.js": {
-    "version": "20261128-168",
-    "sha256": "3f4bc5e37ca2f271d68c9e52b826c1424e6ff54e1b5274b1efac5ba70b9eb946"
+    "version": "20261128-169",
+    "sha256": "83e3709e8b380e8044d2f3623a09a6a60281c209aeac88ad97b08c0e0048c09d"
   },
   "capacity.js": {
     "version": "20261023-2",
@@ -52,8 +52,8 @@
     "sha256": "e4d4d6bacf8e3ba46f28a728313c0863ed52bcea0c1dc6eab8f4726c4fb993e3"
   },
   "refresh-policy.js": {
-    "version": "20261128-1",
-    "sha256": "a461b8c108e66e8982bcab2ae99334244ebaf26bf2f779fa7c198e26239f9432"
+    "version": "20261128-2",
+    "sha256": "5062c9a16f703213107a0d220b5631ab6f037554ceb4043dda0cd085ec7128df"
   },
   "roles.js": {
     "version": "20261017-2",

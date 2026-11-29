@@ -22,6 +22,19 @@ export function heavyDue({ background, fetchedAt, fetchedSignature, signature, n
   return now - fetchedAt >= HEAVY_EVERY_MS || signature !== fetchedSignature;
 }
 
+// While an operation is followed (every 0.9 s) only the machine it acts on is fetched. It takes the place of that machine in the list. A new array, because what is worked out
+// from the list (the infrastructure index) is remembered for as long as the array stays the same one. A machine that is not in the list is left to the next fetch of the list.
+export function replaceMachine(machines, machine) {
+  return machines.some(item => item.id === machine.id) ? machines.map(item => (item.id === machine.id ? machine : item)) : machines;
+}
+
+// What, while following, calls for drawing the inventory again: a task that changed, or something about the machine other than when it was last looked at (discovery moves those
+// times and the version every few seconds). Drawing 10,000 rows takes seconds, so it is not done for nothing.
+export function followSignature({ tasks = [], machine = {} } = {}) {
+  const { observedAt, lastSeenAt, version, ...shown } = machine;
+  return `${changeSignature({ tasks })}\n${JSON.stringify(shown)}`;
+}
+
 // Whether opening a page should fetch afresh. Before the first fetch there is nothing to refresh: the sign-in load is already on its way.
 export function staleOnOpen(fetchedAt, now) {
   return fetchedAt !== null && fetchedAt !== undefined && now - fetchedAt >= HEAVY_ON_OPEN_MS;
