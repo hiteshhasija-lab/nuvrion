@@ -1,6 +1,6 @@
 # Proposal: show the inventory a page at a time
 
-**Status: proposed on 28 November 2026, and all five recommendations under [Decisions](#decisions) were approved the same day.** Of the [stages](#stages), only stage 0 is built, and it is not yet released. The proposal is based on the code as of v0.1.203 and on the measurements in [scale-test.md](scale-test.md); "today" below means v0.1.203.
+**Status: proposed on 28 November 2026, and all five recommendations under [Decisions](#decisions) were approved the same day.** Of the [stages](#stages), only stage 0 is built; it was released in v0.1.204 on 29 November 2026. The proposal is based on the code as of v0.1.203 and on the measurements in [scale-test.md](scale-test.md); "today" below means v0.1.203.
 
 ## The problem
 
@@ -120,7 +120,7 @@ Each stage can be released and checked on its own.
 
 | Stage | Work | What improves |
 |---|---|---|
-| 0 | Following an operation fetches only that VM. **Built, not yet released.** | Removes the 0.9-second full download, and redraws the table only when something it shows has changed. |
+| 0 | Following an operation fetches only that VM. **Released in v0.1.204.** | Removes the 0.9-second full download, and redraws the table only when something it shows has changed. |
 | 1 | The shared rules and the page and summary requests. Extend the scale test to cover them and repeated discovery. | Nothing visible. **We decide between A and B on the results,** and learn the size of the storage risk. |
 | 2 | Move the Overview, tags, connections, Monitor, Infrastructure, launcher, pickers and task names to the new requests | Little yet |
 | 3 | Table paging, selection, the left menu and server-side CSV; **stop downloading the whole list** | The gain at scale |

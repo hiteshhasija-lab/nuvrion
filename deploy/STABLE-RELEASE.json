@@ -1,12 +1,12 @@
 {
   "product": "Nuvrion",
   "host": "NOVAAPP01 (10.0.0.100)",
-  "stableVersion": "0.1.203",
-  "markedStableAt": "2026-11-28T17:55:35Z",
+  "stableVersion": "0.1.204",
+  "markedStableAt": "2026-11-29T08:00:38Z",
   "markedBy": "upgrade-nuvrion.sh",
-  "image": "localhost/nuvrion:0.1.203",
-  "releaseDirectory": "/home/hiteshhasija/nuvrion-upgrades/releases/Nuvrion-v0.1.203",
-  "reason": "The console fetches the virtual machine list every half minute, and at once when there is a reason, instead of every second. No schema or API change.",
+  "image": "localhost/nuvrion:0.1.204",
+  "releaseDirectory": "/home/hiteshhasija/nuvrion-upgrades/releases/Nuvrion-v0.1.204",
+  "reason": "Following an operation fetches only the machine concerned, and a late list of saved views no longer takes a newly saved view out of use. No schema or API change.",
   "pipelineNotes": {
     "gitIsNowAuthoritative": "As of 2026-09-24, main on hiteshhasija-lab/nuvrion genuinely reflects what's deployed (previously explicitly documented in HISTORY-RECONSTRUCTION.md as unrelated to reality). The repo was also made public that day so NOVAAPP01 could clone it with no stored credentials, matching how NovaConnect/NovaDesk-ITSM already work. The old, unrelated main history is preserved at the main-pre-replica-backup-20260924 branch on origin if ever needed. See HISTORY-RECONSTRUCTION.md's dated addendum for the full story.",
     "fileLayout": "Containerfile.base and Containerfile.overlay now live at repo root (Containerfile.overlay renamed from deploy/Containerfile.lab-overlay, which previously only existed inside individual release tarballs, not tracked anywhere canonical). package.json, contracts/, and tools/ are now git-tracked for the first time — previously base-image-only content with no canonical source.",
@@ -16,6 +16,6 @@
     "outOfScope": "Nuvrion's 4-container pod topology (Caddy TLS termination, rabbitmq, worker), deploy/Caddyfile, and the agent-signing PEM/CA infrastructure are legitimate Nuvrion-specific architecture, deliberately left untouched by this restructuring."
   },
   "concurrentDevelopment": "Other sessions/agents (e.g. Gemini Spark, per prior STABLE-RELEASE.json history) may also deploy this app — check `ls ~/nuvrion-upgrades/releases/` and this file fresh before assuming the next version number.",
-  "rollbackImage": "localhost/nuvrion:rollback-20261128T175524Z",
-  "sourceBaselineCommit": "0e92df01648c9fffc164b042b7041004db30022a"
+  "rollbackImage": "localhost/nuvrion:rollback-20261129T080021Z",
+  "sourceBaselineCommit": "ba32fc3d92cd6567df02e84a138fc326f158a8f7"
 }
